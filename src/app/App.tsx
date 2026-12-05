@@ -1,11 +1,19 @@
-import companyLogo from "../imports/Company_Logo.png";
-import arenaComboVideo from "../imports/Arena Combo.webm";
-import RETrailer from "../imports/RE Website Trailer.webm";
-import rebelEngineLogo from "../imports/Rebel_Engine_Logo.png";
-import rebelEngineBackground from "../imports/Payloaders_Strike_-_Portada_ALT.png";
-import banqueteersLogo from "../imports/Banqueteers_Logo.png";
-import banqueteersScreenshot from "../imports/Banqueteers_Game_Screenshot.png";
-import teamPhoto from "../imports/Team_Photo.png";
+import LazyVideo from "./LazyVideo";
+import companyLogo from "../assets/logo-512.webp";
+import companyLogoSmall from "../assets/logo-128.webp";
+import heroWebm from "../assets/hero.webm";
+import heroMp4 from "../assets/hero.mp4";
+import heroPoster from "../assets/hero-poster.webp";
+import trailerWebm from "../assets/rebel-engine-trailer.webm";
+import trailerMp4 from "../assets/rebel-engine-trailer.mp4";
+import trailerPoster from "../assets/rebel-engine-trailer-poster.webp";
+import rebelEngineLogo from "../assets/rebel-engine-logo.webp";
+import rebelEngineBackground from "../assets/rebel-engine-bg.webp";
+import banqueteersLogo from "../assets/banqueteers-logo.webp";
+import banqueteersScreenshot from "../assets/banqueteers-screenshot-1280.webp";
+import banqueteersScreenshotSmall from "../assets/banqueteers-screenshot-640.webp";
+import teamPhoto from "../assets/team-1600.webp";
+import teamPhotoSmall from "../assets/team-800.webp";
 
 const navLinks = [
   { id: "home", label: "Home" },
@@ -18,11 +26,12 @@ const navLinks = [
 export default function App() {
   return (
     <div className="h-screen overflow-y-scroll snap-y snap-mandatory scroll-smooth bg-white">
-      <nav className="group/nav fixed left-2 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-4 py-8 pl-4 pr-48">
+      <nav aria-label="Sections" className="group/nav fixed left-2 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-4 py-8 pl-4 pr-48">
         {navLinks.map((link) => (
           <a
             key={link.id}
             href={`#${link.id}`}
+            aria-label={link.label}
             className="relative flex items-center"
           >
             <span className="w-5 h-5 rounded-full bg-white/50 border border-white/70 group-hover/nav:bg-white transition-colors duration-300" />
@@ -35,16 +44,25 @@ export default function App() {
 
       {/* Hero Section */}
       <section id="home" className="relative flex flex-col items-center justify-center h-screen snap-start text-white px-6 overflow-hidden" style={{ background: 'linear-gradient(135deg, #0f0021 0%, #1a0038 100%)' }}>
-        <video
-          src={arenaComboVideo}
-          autoPlay
-          loop
-          muted
-          playsInline
+        <LazyVideo
+          sources={[
+            { src: heroWebm, type: "video/webm" },
+            { src: heroMp4, type: "video/mp4" },
+          ]}
+          poster={heroPoster}
           className="absolute inset-0 w-full h-full object-cover scale-110 blur brightness-60"
         />
         <div className="absolute inset-0 bg-black/40" />
-        <img src={companyLogo} alt="Seven Leaf Clover" className="relative z-10 w-64 h-64 mb-8 drop-shadow-[0_16px_48px_rgba(0,0,0,0.8)]" />
+        <h1 className="relative z-10 mb-8">
+          <img
+            src={companyLogo}
+            alt="Seven Leaf Clover"
+            width={256}
+            height={256}
+            fetchPriority="high"
+            className="w-64 h-64 drop-shadow-[0_16px_48px_rgba(0,0,0,0.8)]"
+          />
+        </h1>
         <p className="relative z-10 text-xl md:text-3xl text-center max-w-2xl text-purple-200 drop-shadow-[0_16px_48px_rgba(0,0,0,0.8)]">
           Creating Playable Memories
         </p>
@@ -53,12 +71,14 @@ export default function App() {
       {/* Rebel Engine Section */}
       <section id="rebel-engine" className="relative h-screen snap-start py-20 px-6 flex flex-col justify-center overflow-y-auto" style={{ background: 'linear-gradient(135deg, #3b0f4d 0%, #4d1a60 100%)' }}>
         <div className="absolute inset-0 overflow-hidden">
-          <img src={rebelEngineBackground} alt="" className="w-full h-full object-cover scale-110 blur-sm" />
+          <img src={rebelEngineBackground} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover scale-110 blur-sm" />
         </div>
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative z-10 max-w-6xl mx-auto w-full">
           <div className="md:w-1/2">
-            <img src={rebelEngineLogo} alt="Rebel Engine" className="w-full max-w-md mb-6" />
+            <h2>
+              <img src={rebelEngineLogo} alt="Rebel Engine" width={900} height={412} loading="lazy" decoding="async" className="w-full h-auto max-w-md mb-6" />
+            </h2>
             <p className="text-lg text-purple-100 leading-relaxed">
               Combo your way through hordes of robot enemies and take revenge
               on humanity. Free yourself and all of robot-kind with speed and style!
@@ -76,12 +96,13 @@ export default function App() {
             </a>
           </div>
         </div>
-        <video
-          src={RETrailer}
-          autoPlay
-          loop
-          muted
-          playsInline
+        <LazyVideo
+          sources={[
+            { src: trailerWebm, type: "video/webm" },
+            { src: trailerMp4, type: "video/mp4" },
+          ]}
+          poster={trailerPoster}
+          label="Rebel Engine gameplay trailer"
           className="relative z-10 w-full mt-8 md:mt-0 md:absolute md:top-1/2 md:right-30 md:-translate-y-1/2 md:w-[45%] rounded-lg drop-shadow-[0_25px_60px_rgba(0,0,0,0.8)]"
         />
       </section>
@@ -91,10 +112,22 @@ export default function App() {
         <div className="max-w-6xl mx-auto w-full">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div className="order-2 md:order-1">
-              <img src={banqueteersScreenshot} alt="Banqueteers Gameplay" className="w-full rounded-lg shadow-2xl" />
+              <img
+                src={banqueteersScreenshot}
+                srcSet={`${banqueteersScreenshotSmall} 640w, ${banqueteersScreenshot} 1280w`}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                alt="Banqueteers gameplay screenshot"
+                width={1280}
+                height={720}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto rounded-lg shadow-2xl"
+              />
             </div>
             <div className="order-1 md:order-2">
-              <img src={banqueteersLogo} alt="Banqueteers" className="w-full max-w-md mb-6" />
+              <h2>
+                <img src={banqueteersLogo} alt="Banqueteers" width={900} height={199} loading="lazy" decoding="async" className="w-full h-auto max-w-md mb-6" />
+              </h2>
               <p className="text-lg text-amber-100 leading-relaxed">
                 An action-packed adventure game featuring vibrant characters and immersive gameplay.
                 Join the Banqueteers on an epic journey filled with challenges and excitement.
@@ -111,7 +144,13 @@ export default function App() {
           <div className="mb-4">
             <img
               src={teamPhoto}
-              alt="Seven Leaf Clover Team"
+              srcSet={`${teamPhotoSmall} 800w, ${teamPhoto} 1600w`}
+              sizes="(min-width: 896px) 896px, 100vw"
+              alt="The Seven Leaf Clover team"
+              width={1600}
+              height={1205}
+              loading="lazy"
+              decoding="async"
               className="w-full max-h-64 md:max-h-80 object-cover rounded-lg shadow-2xl"
             />
           </div>
@@ -168,7 +207,7 @@ export default function App() {
           </div>
 
           <div className="mt-6 text-left">
-            <img src={companyLogo} alt="Seven Leaf Clover" className="w-14 h-14 mb-2 opacity-80" />
+            <img src={companyLogoSmall} alt="Seven Leaf Clover" width={56} height={56} loading="lazy" decoding="async" className="w-14 h-14 mb-2 opacity-80" />
             <p className="text-gray-400 text-sm">© 2026 Seven Leaf Clover. All rights reserved.</p>
           </div>
         </div>
