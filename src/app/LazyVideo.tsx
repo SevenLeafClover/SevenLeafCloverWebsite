@@ -12,18 +12,14 @@ type LazyVideoProps = {
 /**
  * Muted, looping background-style video that only downloads once it is
  * near the viewport, and pauses when it scrolls out of view.
- * Respects prefers-reduced-motion by showing only the poster.
  */
 export default function LazyVideo({ sources, poster, className, label }: LazyVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [load, setLoad] = useState(false);
-  const [reducedMotion] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
 
   useEffect(() => {
     const video = ref.current;
-    if (!video || reducedMotion) return;
+    if (!video) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -38,7 +34,7 @@ export default function LazyVideo({ sources, poster, className, label }: LazyVid
     );
     observer.observe(video);
     return () => observer.disconnect();
-  }, [reducedMotion]);
+  }, []);
 
   // Sources are appended after the first intersection: tell the element to pick one up.
   useEffect(() => {
