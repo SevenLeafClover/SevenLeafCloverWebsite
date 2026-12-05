@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import LazyVideo from "./LazyVideo";
+import { LANGS, applyDocumentLang, detectLang, saveLang, strings, type Lang, type Strings } from "./i18n";
 import companyLogo from "../assets/logo-512.webp";
 import companyLogoSmall from "../assets/logo-128.webp";
 import heroWebm from "../assets/hero.webm";
@@ -27,98 +28,68 @@ const LINKS = {
   email: "sevenleafclover.srl@gmail.com",
 };
 
-const sections = [
-  { id: "home", label: "Home" },
-  { id: "rebel-engine", label: "Rebel Engine" },
-  { id: "banqueteers", label: "Banqueteers" },
-  { id: "outsourcing", label: "Outsourcing" },
-  { id: "team", label: "Team" },
-  { id: "contact", label: "Contact" },
-];
+const sectionIds = ["home", "rebel-engine", "banqueteers", "outsourcing", "team", "contact"] as const;
+
+function sectionLabels(t: Strings): Record<(typeof sectionIds)[number], string> {
+  return {
+    home: t.nav.home,
+    "rebel-engine": "Rebel Engine",
+    banqueteers: "Banqueteers",
+    outsourcing: t.outsourcing.title,
+    team: t.nav.team,
+    contact: t.nav.contact,
+  };
+}
 
 type Client = {
+  key: keyof Strings["outsourcing"]["work"];
   name: string;
   site: string;
   logo: { src: string; width: number; height: number };
-  work: string;
   link?: { href: string; label: string };
 };
 
 const clients: Client[] = [
   {
+    key: "montraluz",
     name: "Montraluz",
     site: "https://montraluz.com/",
     logo: { src: montraluzLogo, width: 480, height: 50 },
-    work: "The creators of Dreamcore. We're working with them on an unannounced project.",
   },
   {
+    key: "powerUp",
     name: "Power Up Orchestra",
     site: "https://poweruporchestra.com/",
     logo: { src: powerUpLogo, width: 186, height: 192 },
-    work: "We developed Power Up Survivors, their mobile game.",
     link: { href: LINKS.powerUpGooglePlay, label: "Google Play" },
   },
   {
+    key: "ephemera",
     name: "Ephemera Games",
     site: "https://ephemeragames.com/",
     logo: { src: ephemeraLogo, width: 192, height: 192 },
-    work: "Character work for Kernel Hearts.",
     link: { href: LINKS.kernelHeartsSteam, label: "Steam" },
   },
 ];
 
-// TODO: review this list and the details with the team.
+// TODO: review this list and the details (in i18n.ts) with the team.
 const services = [
-  {
-    id: "full-dev",
-    icon: "🎮",
-    title: "Full Game Development",
-    detail:
-      "We take a game from first idea to release: pre-production, production, polish and launch on PC, mobile or the browser. One team covering design, code, art and QA.",
-  },
-  {
-    id: "design",
-    icon: "🧩",
-    title: "Game Design & Prototyping",
-    detail:
-      "Core loops, combat and progression systems, level design and balancing. We build quick playable prototypes so you can validate an idea before committing to it.",
-  },
-  {
-    id: "unity",
-    icon: "🛠️",
-    title: "Unity Development",
-    detail:
-      "Gameplay programming, custom tools, UI, performance optimization and porting in Unity. We can join your existing project or start one from scratch.",
-  },
-  {
-    id: "art",
-    icon: "🎨",
-    title: "2D & 3D Art",
-    detail:
-      "Character and creature design, environments, props and pixel art, matched to your project's style guide or helping you define one.",
-  },
-  {
-    id: "animation",
-    icon: "✨",
-    title: "Animation & VFX",
-    detail:
-      "Character animation, combat feedback and visual effects that make every hit feel great. Built from our experience making fast action games.",
-  },
-  {
-    id: "web",
-    icon: "🌐",
-    title: "Web & Promotional Games",
-    detail:
-      "Lightweight games for brands, artists, events and campaigns, playable in the browser or on mobile, like Power Up Survivors for Power Up Orchestra.",
-  },
-];
+  { id: "fullDev", icon: "🎮" },
+  { id: "design", icon: "🧩" },
+  { id: "engines", icon: "🛠️" },
+  { id: "art", icon: "🎨" },
+  { id: "web", icon: "🌐" },
+] as const;
 
-function Services() {
-  const [openId, setOpenId] = useState<string | null>(null);
+type ServiceId = (typeof services)[number]["id"];
+
+function Services({ t }: { t: Strings }) {
+  const [openId, setOpenId] = useState<ServiceId | null>(null);
   const open = services.find((s) => s.id === openId);
+  const openText = open && t.outsourcing.serviceItems[open.id];
   return (
     <div>
-      <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {services.map((s) => {
           const isOpen = s.id === openId;
           return (
@@ -133,25 +104,55 @@ function Services() {
                 }`}
               >
                 <span className="block text-2xl mb-1" aria-hidden="true">{s.icon}</span>
-                <span className="block text-sm text-white leading-snug">{s.title}</span>
+                <span className="block text-sm text-white leading-snug">{t.outsourcing.serviceItems[s.id].title}</span>
               </button>
             </li>
           );
         })}
       </ul>
       <div id="service-detail" aria-live="polite" className="mt-3">
-        {open ? (
+        {open && openText ? (
           <div className="bg-white/10 rounded-lg p-5 md:p-6">
             <h4 className="text-xl text-white mb-2">
               <span aria-hidden="true">{open.icon} </span>
-              {open.title}
+              {openText.title}
             </h4>
-            <p className="text-purple-100 leading-relaxed max-w-3xl">{open.detail}</p>
+            <p className="text-purple-100 leading-relaxed max-w-3xl">{openText.detail}</p>
+            {openText.tags && (
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {openText.tags.map((tag) => (
+                  <li key={tag} className="text-sm text-white bg-white/15 rounded-full px-3 py-1">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         ) : (
-          <p className="text-sm text-purple-200/70 text-center">Click a service to see more.</p>
+          <p className="text-sm text-purple-200/70 text-center">{t.outsourcing.servicesHint}</p>
         )}
       </div>
+    </div>
+  );
+}
+
+function LanguageSwitch({ lang, setLang, label, className = "" }: { lang: Lang; setLang: (l: Lang) => void; label: string; className?: string }) {
+  return (
+    <div role="group" aria-label={label} className={`flex rounded-full border border-white/40 bg-black/40 backdrop-blur-sm p-0.5 ${className}`}>
+      {LANGS.map((l) => (
+        <button
+          key={l}
+          type="button"
+          onClick={() => setLang(l)}
+          aria-pressed={l === lang}
+          lang={l}
+          className={`px-3 py-1 text-sm rounded-full uppercase transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white ${
+            l === lang ? "bg-white text-[#1a0038]" : "text-white hover:bg-white/15"
+          }`}
+        >
+          {l}
+        </button>
+      ))}
     </div>
   );
 }
@@ -169,7 +170,7 @@ const buttonClass =
 
 /** Tracks which section crosses the middle of the scroll container. */
 function useActiveSection(rootRef: React.RefObject<HTMLElement | null>) {
-  const [active, setActive] = useState(sections[0].id);
+  const [active, setActive] = useState<string>(sectionIds[0]);
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -179,7 +180,7 @@ function useActiveSection(rootRef: React.RefObject<HTMLElement | null>) {
       },
       { root, rootMargin: "-50% 0px -50% 0px" },
     );
-    sections.forEach(({ id }) => {
+    sectionIds.forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -188,19 +189,20 @@ function useActiveSection(rootRef: React.RefObject<HTMLElement | null>) {
   return active;
 }
 
-function SideNav({ active }: { active: string }) {
+function SideNav({ active, t }: { active: string; t: Strings }) {
+  const labels = sectionLabels(t);
   return (
     <nav
-      aria-label="Sections"
+      aria-label={t.nav.sections}
       className="group/nav hidden md:flex fixed left-2 top-1/2 -translate-y-1/2 z-50 flex-col gap-4 py-8 pl-4 pr-48 pointer-events-none"
     >
-      {sections.map((s) => {
-        const isActive = s.id === active;
+      {sectionIds.map((id) => {
+        const isActive = id === active;
         return (
           <a
-            key={s.id}
-            href={`#${s.id}`}
-            aria-label={s.label}
+            key={id}
+            href={`#${id}`}
+            aria-label={labels[id]}
             aria-current={isActive ? "true" : undefined}
             className="pointer-events-auto relative flex items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
@@ -210,7 +212,7 @@ function SideNav({ active }: { active: string }) {
               }`}
             />
             <span className="absolute left-7 text-base text-white whitespace-nowrap bg-black/60 backdrop-blur-sm px-2 py-1 rounded opacity-0 -translate-x-1 group-hover/nav:opacity-100 group-hover/nav:translate-x-0 group-focus-within/nav:opacity-100 group-focus-within/nav:translate-x-0 transition-all duration-200">
-              {s.label}
+              {labels[id]}
             </span>
           </a>
         );
@@ -219,43 +221,47 @@ function SideNav({ active }: { active: string }) {
   );
 }
 
-function MobileNav({ active }: { active: string }) {
+function MobileNav({ active, t, lang, setLang }: { active: string; t: Strings; lang: Lang; setLang: (l: Lang) => void }) {
   const [open, setOpen] = useState(false);
+  const labels = sectionLabels(t);
   return (
     <header className="md:hidden fixed inset-x-0 top-0 z-50">
       <div className="flex items-center justify-between px-4 h-14 bg-black/50 backdrop-blur-md">
-        <a href="#home" onClick={() => setOpen(false)} aria-label="Seven Leaf Clover — home">
+        <a href="#home" onClick={() => setOpen(false)} aria-label={t.nav.homeLink}>
           <img src={companyLogoSmall} alt="" width={36} height={36} className="w-9 h-9" />
         </a>
+        <div className="flex items-center gap-2">
+        <LanguageSwitch lang={lang} setLang={setLang} label={t.nav.language} />
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
           className="w-10 h-10 flex flex-col items-center justify-center gap-1.5 rounded focus-visible:outline-2 focus-visible:outline-white"
         >
           <span className={`block h-0.5 w-6 bg-white transition-transform ${open ? "translate-y-2 rotate-45" : ""}`} />
           <span className={`block h-0.5 w-6 bg-white transition-opacity ${open ? "opacity-0" : ""}`} />
           <span className={`block h-0.5 w-6 bg-white transition-transform ${open ? "-translate-y-2 -rotate-45" : ""}`} />
         </button>
+        </div>
       </div>
       <nav
         id="mobile-menu"
-        aria-label="Sections"
+        aria-label={t.nav.sections}
         className={`${open ? "flex" : "hidden"} flex-col bg-black/85 backdrop-blur-md px-6 py-4 gap-1`}
       >
-        {sections.map((s) => (
+        {sectionIds.map((id) => (
           <a
-            key={s.id}
-            href={`#${s.id}`}
+            key={id}
+            href={`#${id}`}
             onClick={() => setOpen(false)}
-            aria-current={s.id === active ? "true" : undefined}
+            aria-current={id === active ? "true" : undefined}
             className={`py-3 text-xl border-b border-white/10 last:border-0 ${
-              s.id === active ? "text-white" : "text-purple-200"
+              id === active ? "text-white" : "text-purple-200"
             }`}
           >
-            {s.label}
+            {labels[id]}
           </a>
         ))}
       </nav>
@@ -263,11 +269,20 @@ function MobileNav({ active }: { active: string }) {
   );
 }
 
-const sectionBase = "relative min-h-svh md:snap-start px-6 flex flex-col justify-center";
+const sectionBase = "relative min-h-svh px-6 flex flex-col justify-center";
 
 export default function App() {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const active = useActiveSection(scrollerRef);
+  const [lang, setLangState] = useState<Lang>(detectLang);
+  const t = strings[lang];
+
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    saveLang(l);
+  };
+
+  useEffect(() => applyDocumentLang(lang), [lang]);
 
   // The page scrolls inside a container, so the browser doesn't jump to #section on load.
   useEffect(() => {
@@ -278,10 +293,10 @@ export default function App() {
   return (
     <div
       ref={scrollerRef}
-      className="h-svh overflow-y-auto scroll-smooth md:snap-y md:snap-mandatory bg-[#0f0021]"
+      className="h-svh overflow-y-auto scroll-smooth bg-[#0f0021]"
     >
-      <MobileNav active={active} />
-      <SideNav active={active} />
+      <MobileNav active={active} t={t} lang={lang} setLang={setLang} />
+      <SideNav active={active} t={t} />
 
       <main>
         {/* Hero */}
@@ -299,6 +314,7 @@ export default function App() {
             className="absolute inset-0 w-full h-full object-cover scale-110 blur brightness-60"
           />
           <div className="absolute inset-0 bg-black/40" />
+          <LanguageSwitch lang={lang} setLang={setLang} label={t.nav.language} className="hidden md:flex absolute top-6 right-6 z-20" />
           <h1 className="relative z-10 mb-8">
             <img
               src={companyLogo}
@@ -310,10 +326,10 @@ export default function App() {
             />
           </h1>
           <p className="relative z-10 text-2xl md:text-3xl text-center max-w-2xl text-purple-200 drop-shadow-[0_16px_48px_rgba(0,0,0,0.8)]">
-            Creating Playable Memories
+            {t.hero.tagline}
           </p>
           <p className="relative z-10 mt-3 text-base md:text-lg text-center text-purple-100/80">
-            Independent game studio from Argentina
+            {t.hero.subtitle}
           </p>
         </section>
 
@@ -333,16 +349,12 @@ export default function App() {
               <h2>
                 <img src={rebelEngineLogo} alt="Rebel Engine" width={900} height={412} loading="lazy" decoding="async" className="w-full h-auto max-w-sm md:max-w-md mb-6" />
               </h2>
-              <p className="text-lg text-purple-100 leading-relaxed">
-                Rebel Engine mixes the stylish combat of a hack 'n' slash with the speed and gunplay of a
-                '90s FPS. Combine gunshots with melee attacks to create devastating combos, lead the
-                rebellion against the Concrete megacorporation and liberate all of robot-kind!
-              </p>
-              <p className="mt-3 text-sm text-purple-200/80">Out now on Steam · Published by Wandering Wizard</p>
+              <p className="text-lg text-purple-100 leading-relaxed">{t.rebelEngine.description}</p>
+              <p className="mt-3 text-sm text-purple-200/80">{t.rebelEngine.status}</p>
               <div className="mt-6">
                 <a href={LINKS.rebelEngineSteam} target="_blank" rel="noopener noreferrer" className={buttonClass}>
                   <SteamIcon className="w-6 h-6" />
-                  Get it on Steam
+                  {t.rebelEngine.steamButton}
                 </a>
               </div>
             </div>
@@ -352,7 +364,7 @@ export default function App() {
                 { src: trailerMp4, type: "video/mp4" },
               ]}
               poster={trailerPoster}
-              label="Rebel Engine gameplay trailer"
+              label={t.rebelEngine.trailerLabel}
               className="w-full aspect-video rounded-lg drop-shadow-[0_25px_60px_rgba(0,0,0,0.8)]"
             />
           </div>
@@ -371,7 +383,7 @@ export default function App() {
                 src={banqueteersScreenshot}
                 srcSet={`${banqueteersScreenshotSmall} 640w, ${banqueteersScreenshot} 1280w`}
                 sizes="(min-width: 768px) 50vw, 100vw"
-                alt="Banqueteers gameplay screenshot"
+                alt={t.banqueteers.screenshotAlt}
                 width={1280}
                 height={720}
                 loading="lazy"
@@ -383,9 +395,9 @@ export default function App() {
               <h2>
                 <img src={banqueteersLogo} alt="Banqueteers" width={900} height={199} loading="lazy" decoding="async" className="w-full h-auto max-w-sm md:max-w-md mb-6" />
               </h2>
-              <p className="text-lg text-amber-50 leading-relaxed">
-                An action-packed adventure game featuring vibrant characters and immersive gameplay.
-                Join the Banqueteers on an epic journey filled with challenges and excitement.
+              <p className="text-lg text-amber-50 leading-relaxed">{t.banqueteers.description}</p>
+              <p className="mt-4 inline-block text-sm uppercase tracking-wide text-white bg-black/25 rounded-full px-3 py-1">
+                {t.banqueteers.status}
               </p>
             </div>
           </div>
@@ -399,12 +411,12 @@ export default function App() {
           style={{ background: "linear-gradient(135deg, #24104a 0%, #33195f 100%)" }}
         >
           <div className="max-w-6xl mx-auto w-full">
-            <h2 id="outsourcing-title" className="text-4xl text-white text-center mb-3">Outsourcing</h2>
+            <h2 id="outsourcing-title" className="text-4xl text-white text-center mb-3">{t.outsourcing.title}</h2>
             <p className="text-lg text-purple-200 text-center max-w-2xl mx-auto mb-10">
-              We also make games and game content for other teams and brands.
+              {t.outsourcing.intro}
             </p>
 
-            <h3 className="text-2xl text-white mb-4">Clients</h3>
+            <h3 className="text-2xl text-white mb-4">{t.outsourcing.clients}</h3>
             <ul className="grid md:grid-cols-3 gap-4 mb-12">
               {clients.map((c) => (
                 <li key={c.name} className="bg-white/10 backdrop-blur-sm p-5 rounded-lg shadow-lg flex flex-col">
@@ -412,7 +424,7 @@ export default function App() {
                     href={c.site}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${c.name} website`}
+                    aria-label={t.outsourcing.website(c.name)}
                     className="h-28 mb-4 flex items-center justify-center rounded opacity-90 hover:opacity-100 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     <img
@@ -435,7 +447,7 @@ export default function App() {
                       {c.name}
                     </a>
                   </h4>
-                  <p className="text-purple-200 leading-relaxed flex-1">{c.work}</p>
+                  <p className="text-purple-200 leading-relaxed flex-1">{t.outsourcing.work[c.key]}</p>
                   {c.link && (
                     <a
                       href={c.link.href}
@@ -450,8 +462,8 @@ export default function App() {
               ))}
             </ul>
 
-            <h3 className="text-2xl text-white mb-4">Services</h3>
-            <Services />
+            <h3 className="text-2xl text-white mb-4">{t.outsourcing.services}</h3>
+            <Services t={t} />
           </div>
         </section>
 
@@ -463,23 +475,19 @@ export default function App() {
           style={{ background: "linear-gradient(135deg, #683432 0%, #7a4543 100%)" }}
         >
           <div className="max-w-4xl mx-auto text-center">
-            <h2 id="team-title" className="text-4xl mb-6 text-white">Our Team</h2>
+            <h2 id="team-title" className="text-4xl mb-6 text-white">{t.team.title}</h2>
             <img
               src={teamPhoto}
               srcSet={`${teamPhotoSmall} 800w, ${teamPhoto} 1600w`}
               sizes="(min-width: 896px) 896px, 100vw"
-              alt="The Seven Leaf Clover team"
+              alt={t.team.photoAlt}
               width={1600}
               height={1205}
               loading="lazy"
               decoding="async"
               className="w-full h-auto max-h-72 md:max-h-96 object-cover rounded-lg shadow-2xl mb-6"
             />
-            <p className="text-base md:text-lg text-purple-100 leading-relaxed">
-              We're a passionate team of developers, artists, and designers dedicated to creating
-              exceptional gaming experiences. Our diverse backgrounds and shared love for games
-              drive us to push creative boundaries.
-            </p>
+            <p className="text-base md:text-lg text-purple-100 leading-relaxed">{t.team.text}</p>
           </div>
         </section>
 
@@ -491,9 +499,9 @@ export default function App() {
           style={{ background: "linear-gradient(135deg, #411d33 0%, #522944 100%)" }}
         >
           <div className="max-w-3xl mx-auto text-center flex-1 flex flex-col justify-center">
-            <h2 id="contact-title" className="text-4xl mb-4 text-white">Get In Touch</h2>
+            <h2 id="contact-title" className="text-4xl mb-4 text-white">{t.contact.title}</h2>
             <p className="text-lg text-purple-200 mb-6 leading-relaxed">
-              Have a project in mind or want to learn more about our work? We'd love to hear from you.
+              {t.contact.text}
             </p>
             <a
               href={`mailto:${LINKS.email}`}
@@ -510,7 +518,7 @@ export default function App() {
 
           <footer className="w-full max-w-6xl mx-auto mt-12 flex items-center gap-3 text-left">
             <img src={companyLogoSmall} alt="" width={40} height={40} loading="lazy" decoding="async" className="w-10 h-10 opacity-80" />
-            <p className="text-gray-400 text-sm">© {new Date().getFullYear()} Seven Leaf Clover. All rights reserved.</p>
+            <p className="text-gray-400 text-sm">© {new Date().getFullYear()} Seven Leaf Clover. {t.footer.rights}</p>
           </footer>
         </section>
       </main>
