@@ -24,7 +24,6 @@ export type Strings = {
     intro: string;
     clients: string;
     services: string;
-    servicesHint: string;
     website: (name: string) => string;
     work: { montraluz: string; powerUp: string; ephemera: string };
     serviceItems: Record<"fullDev" | "design" | "engines" | "art" | "web", ServiceText>;
@@ -73,7 +72,6 @@ export const strings: Record<Lang, Strings> = {
       intro: "We also make games and game content for other teams and brands.",
       clients: "Clients",
       services: "Services",
-      servicesHint: "Click a service to see more.",
       website: (name) => `${name} website`,
       work: {
         montraluz: "The creators of Dreamcore. We're working with them on an unannounced project.",
@@ -159,7 +157,6 @@ export const strings: Record<Lang, Strings> = {
       intro: "También creamos juegos y contenido para otros equipos y marcas.",
       clients: "Clientes",
       services: "Servicios",
-      servicesHint: "Elegí un servicio para ver más.",
       website: (name) => `Sitio web de ${name}`,
       work: {
         montraluz: "Los creadores de Dreamcore. Estamos trabajando con ellos en un proyecto todavía no anunciado.",
@@ -208,23 +205,28 @@ export const strings: Record<Lang, Strings> = {
   },
 };
 
+/** Each language lives at its own URL: English at "/", Spanish at "/es/". */
+export const LANG_PATH: Record<Lang, string> = { en: "/", es: "/es/" };
+
+export const LOCALE: Record<Lang, string> = { en: "en_US", es: "es_AR" };
+
 const STORAGE_KEY = "lang";
 
 function isLang(value: string | null): value is Lang {
   return value === "en" || value === "es";
 }
 
-/** ?lang= in the URL wins, then the visitor's last choice, then the browser language. */
-export function detectLang(): Lang {
-  const fromUrl = new URLSearchParams(window.location.search).get("lang");
-  if (isLang(fromUrl)) return fromUrl;
+export function langFromPath(pathname: string): Lang {
+  return pathname === "/es" || pathname.startsWith("/es/") ? "es" : "en";
+}
+
+export function savedLang(): Lang | null {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (isLang(saved)) return saved;
+    return isLang(saved) ? saved : null;
   } catch {
-    // storage unavailable (private mode): fall through
+    return null; // storage unavailable (private mode)
   }
-  return navigator.language.toLowerCase().startsWith("es") ? "es" : "en";
 }
 
 export function saveLang(lang: Lang) {
@@ -235,10 +237,18 @@ export function saveLang(lang: Lang) {
   }
 }
 
-/** Keeps <html lang>, the tab title and the meta description in step with the language. */
-export function applyDocumentLang(lang: Lang) {
-  const s = strings[lang];
-  document.documentElement.lang = lang;
-  document.title = s.meta.title;
-  document.querySelector('meta[name="description"]')?.setAttribute("content", s.meta.description);
+/**
+ * Where a visitor should be sent before the page renders, or null to stay.
+ * - ?lang=es|en (old shared links) goes to that language's page.
+ * - On the English home page, a visitor who chose Spanish before, or whose
+ *   browser is in Spanish and never chose, goes to /es/.
+ * A visitor who opens /es/ directly always stays there.
+ */
+export function langRedirect(location: Location): string | null {
+  const param = new URLSearchParams(location.search).get("lang");
+  if (isLang(param)) return LANG_PATH[param] + location.hash;
+
+  if (langFromPath(location.pathname) !== "en") return null;
+  const preferred = savedLang() ?? (navigator.language.toLowerCase().startsWith("es") ? "es" : "en");
+  return preferred === "es" ? LANG_PATH.es + location.hash : null;
 }

@@ -4,11 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Seven Leaf Clover — Indie Game Studio | Rebel Engine, Banqueteers</title>
-    <meta
-      name="description"
-      content="Seven Leaf Clover is an independent game studio creating playable memories. Makers of Rebel Engine and Banqueteers. Game development, art assets and engine support."
-    />
+    <!-- Title, description, canonical, og:* and twitter:* text are rewritten per language by scripts/prerender.mjs -->
+    <meta name="description" content="Seven Leaf Clover is an independent game studio from Argentina creating playable memories. Makers of Rebel Engine and Banqueteers, and outsourcing partner for game development and art." />
     <link rel="canonical" href="https://sevenleafclovergames.com/" />
+    <link rel="alternate" hreflang="en" href="https://sevenleafclovergames.com/" />
+    <link rel="alternate" hreflang="es" href="https://sevenleafclovergames.com/es/" />
+    <link rel="alternate" hreflang="x-default" href="https://sevenleafclovergames.com/" />
     <meta name="theme-color" content="#1a0038" />
 
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -18,16 +19,18 @@
     <!-- Open Graph / social previews -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Seven Leaf Clover" />
-    <meta property="og:title" content="Seven Leaf Clover — Indie Game Studio" />
-    <meta property="og:description" content="Creating playable memories. Makers of Rebel Engine and Banqueteers." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="es_AR" />
+    <meta property="og:title" content="Seven Leaf Clover — Indie Game Studio | Rebel Engine, Banqueteers" />
+    <meta property="og:description" content="Seven Leaf Clover is an independent game studio from Argentina creating playable memories. Makers of Rebel Engine and Banqueteers, and outsourcing partner for game development and art." />
     <meta property="og:url" content="https://sevenleafclovergames.com/" />
     <meta property="og:image" content="https://sevenleafclovergames.com/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Seven Leaf Clover logo" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Seven Leaf Clover — Indie Game Studio" />
-    <meta name="twitter:description" content="Creating playable memories. Makers of Rebel Engine and Banqueteers." />
+    <meta name="twitter:title" content="Seven Leaf Clover — Indie Game Studio | Rebel Engine, Banqueteers" />
+    <meta name="twitter:description" content="Seven Leaf Clover is an independent game studio from Argentina creating playable memories. Makers of Rebel Engine and Banqueteers, and outsourcing partner for game development and art." />
     <meta name="twitter:image" content="https://sevenleafclovergames.com/og-image.jpg" />
 
     <script type="application/ld+json">
@@ -48,9 +51,10 @@
             "@type": "VideoGame",
             "name": "Rebel Engine",
             "url": "https://store.steampowered.com/app/1977200/Rebel_Engine/",
-            "description": "Combo your way through hordes of robot enemies and take revenge on humanity.",
-            "publisher": { "@id": "https://sevenleafclovergames.com/#org" },
-            "author": { "@id": "https://sevenleafclovergames.com/#org" }
+            "description": "A fast-paced action game that mixes the stylish combat of a hack 'n' slash with the speed and gunplay of a '90s FPS.",
+            "author": { "@id": "https://sevenleafclovergames.com/#org" },
+            "publisher": { "@type": "Organization", "name": "Wandering Wizard" },
+            "datePublished": "2025-11-06"
           },
           {
             "@type": "VideoGame",
@@ -70,11 +74,6 @@
 
   <body>
     <div id="root"></div>
-    <noscript>
-      <p style="color:#fff;font-family:sans-serif;padding:2rem">
-        Seven Leaf Clover — indie game studio. Makers of Rebel Engine and Banqueteers.
-      </p>
-    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

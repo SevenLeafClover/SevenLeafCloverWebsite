@@ -16,12 +16,25 @@ npm run preview   # serve the production build locally
 Every push to `main` builds and deploys to GitHub Pages (`.github/workflows/deploy.yml`).
 `public/CNAME` sets the custom domain.
 
+## Languages
+
+The site exists in English (`/`) and Spanish (`/es/`). All copy lives in `src/app/i18n.ts`:
+edit a string there and both the page and its metadata follow.
+
+`npm run build` builds the browser bundle, then pre-renders one HTML page per language
+(`scripts/prerender.mjs`), so search engines and link previews see real content with the
+right title, description, `hreflang` and `og:locale`. A visitor landing on `/` whose browser
+is in Spanish (or who picked Spanish before) is sent to `/es/`; opening `/es/` directly always stays.
+
 ## Layout
 
-- `src/app/App.tsx` — the page and all its sections
-- `src/app/LazyVideo.tsx` — muted looping video that only downloads when scrolled into view
-- `src/assets/` — optimized images (WebP) and videos (WebM + MP4 fallback) used by the page
-- `public/` — files served as-is: favicons, `og-image.jpg` (social preview), `robots.txt`, `sitemap.xml`, and `power-up-survivors/` (a redirect page)
+- `src/app/App.tsx` — puts the sections together
+- `src/app/sections/` — one file per section (Hero, RebelEngine, Banqueteers, Outsourcing, Team, Contact)
+- `src/app/components/` — navigation, language switch, lazy video, shared styles
+- `src/app/i18n.ts` — English and Spanish copy; `src/app/links.ts` — store, social and contact links
+- `src/entry-server.tsx` + `scripts/prerender.mjs` — build-time rendering of `/` and `/es/`
+- `src/assets/` — optimized images (WebP) and videos (WebM + MP4 fallback)
+- `public/` — files served as-is: favicons, `og-image.jpg`, `robots.txt`, `sitemap.xml`, and `power-up-survivors/` (a redirect page)
 
 ## Adding images and video
 
