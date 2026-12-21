@@ -4,7 +4,7 @@ import type { Lang, Strings } from "../i18n";
 import LanguageSwitch from "./LanguageSwitch";
 import { focusRing } from "./ui";
 
-export const sectionIds = ["home", "rebel-engine", "banqueteers", "outsourcing", "team", "contact"] as const;
+export const sectionIds = ["home", "rebel-engine", "banqueteers", "xr-trace", "outsourcing", "team", "contact"] as const;
 type SectionId = (typeof sectionIds)[number];
 
 function sectionLabels(t: Strings): Record<SectionId, string> {
@@ -12,6 +12,7 @@ function sectionLabels(t: Strings): Record<SectionId, string> {
     home: t.nav.home,
     "rebel-engine": "Rebel Engine",
     banqueteers: "Banqueteers",
+    "xr-trace": "XR-Trace",
     outsourcing: t.outsourcing.title,
     team: t.nav.team,
     contact: t.nav.contact,

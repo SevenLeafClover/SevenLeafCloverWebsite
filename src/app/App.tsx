@@ -4,6 +4,7 @@ import { strings, type Lang } from "./i18n";
 import Hero from "./sections/Hero";
 import RebelEngine from "./sections/RebelEngine";
 import Banqueteers from "./sections/Banqueteers";
+import XrTrace from "./sections/XrTrace";
 import Outsourcing from "./sections/Outsourcing";
 import Team from "./sections/Team";
 import Contact from "./sections/Contact";
@@ -31,6 +32,7 @@ export default function App({ lang }: { lang: Lang }) {
         <Hero t={t} lang={lang} />
         <RebelEngine t={t} />
         <Banqueteers t={t} />
+        <XrTrace t={t} />
         <Outsourcing t={t} />
         <Team t={t} />
         <Contact t={t} />

@@ -25,6 +25,16 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npm run build
+      # The XR Trace tour is not stored in git: it lives as one package in the
+      # "xrtrace-tour" release (replaced by `npm run publish:xrtrace`).
+      - name: Add the XR Trace tour
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download xrtrace-tour --pattern xrtrace.tar --dir "$RUNNER_TEMP"
+          mkdir -p dist/xrtrace
+          tar -xf "$RUNNER_TEMP/xrtrace.tar" -C dist/xrtrace
+          test -f dist/xrtrace/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

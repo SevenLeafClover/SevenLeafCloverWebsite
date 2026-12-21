@@ -16,6 +16,22 @@ npm run preview   # serve the production build locally
 Every push to `main` builds and deploys to GitHub Pages (`.github/workflows/deploy.yml`).
 `public/CNAME` sets the custom domain.
 
+### XR-Trace tour (`/xrtrace/`)
+
+The XR-Trace 360 viewer and its tour (~120 MB of video) are **not stored in git**, so old tours never pile up.
+They live as a single package, `xrtrace.tar`, in this repo's `xrtrace-tour` release; the deploy workflow
+downloads it into `dist/xrtrace/`. Don't delete that release.
+
+To update the tour after publishing it in Unity (XRTrace Studio › Publicar):
+
+```sh
+npm run publish:xrtrace   # build viewer + tour, replace the release package, redeploy
+```
+
+It needs GitHub CLI logged in once (`gh auth login`) and expects the viewer at
+`../XR-Trace-Root/XRTrace/web-viewer` (or set `XRTRACE_VIEWER`). To only try it locally,
+`npm run sync:xrtrace` copies it into `public/xrtrace/` (git-ignored), then `npm run build && npm run preview`.
+
 ## Languages
 
 The site exists in English (`/`) and Spanish (`/es/`). All copy lives in `src/app/i18n.ts`:

@@ -19,6 +19,7 @@ export type Strings = {
   hero: { tagline: string; subtitle: string };
   rebelEngine: { description: string; status: string; steamButton: string; trailerLabel: string };
   banqueteers: { description: string; status: string; screenshotAlt: string };
+  xrTrace: { description: string; openButton: string };
   outsourcing: {
     title: string;
     intro: string;
@@ -66,6 +67,11 @@ export const strings: Record<Lang, Strings> = {
         "An action-packed adventure game featuring vibrant characters and immersive gameplay. Join the Banqueteers on an epic journey filled with challenges and excitement.",
       status: "In development",
       screenshotAlt: "Banqueteers gameplay screenshot",
+    },
+    xrTrace: {
+      description:
+        "XR-Trace is a system for interactive virtual tours.\nIt lets users move through an environment seamlessly, look around and interact with points of interest, moving between the different activities of the tour accompanied by a guide.\nAn experience that runs right in the browser or on mobile at the highest quality and visual fidelity.\nDemo Trace is a test tour of the system.",
+      openButton: "Open Demo Trace",
     },
     outsourcing: {
       title: "Outsourcing",
@@ -151,6 +157,11 @@ export const strings: Record<Lang, Strings> = {
         "Un juego de aventura lleno de acción, con personajes vibrantes y una jugabilidad inmersiva. Acompañá a los Banqueteers en un viaje épico lleno de desafíos y emoción.",
       status: "En desarrollo",
       screenshotAlt: "Captura de pantalla de Banqueteers",
+    },
+    xrTrace: {
+      description:
+        "XR-Trace es un sistema de recorridos virtuales interactivos.\nPermite a los usuarios recorrer un entorno de forma fluida, mirar alrededor e interactuar en puntos de interés moviéndose entre las distintas actividades del recorrido acompañado por un guía.\nUna experiencia directo en el navegador o en celular corriendo a la máxima calidad y fidelidad visual.\nDemo Trace es un recorrido de prueba del sistema.",
+      openButton: "Abrir Demo Trace",
     },
     outsourcing: {
       title: "Outsourcing",
