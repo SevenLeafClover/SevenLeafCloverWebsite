@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { MobileNav, SideNav, useActiveSection } from "./components/Nav";
+import { MobileNav, SideNav, useActiveSection, useWheelSectionScroll } from "./components/Nav";
 import { strings, type Lang } from "./i18n";
 import Hero from "./sections/Hero";
 import RebelEngine from "./sections/RebelEngine";
@@ -17,6 +17,7 @@ export default function App({ lang }: { lang: Lang }) {
   const t = strings[lang];
   const scrollerRef = useRef<HTMLDivElement>(null);
   const active = useActiveSection(scrollerRef);
+  useWheelSectionScroll(scrollerRef);
 
   // The page scrolls inside a container, so the browser doesn't jump to #section on load.
   useEffect(() => {
@@ -25,7 +26,7 @@ export default function App({ lang }: { lang: Lang }) {
   }, []);
 
   return (
-    <div ref={scrollerRef} className="h-svh overflow-y-auto scroll-smooth bg-[#0f0021]">
+    <div ref={scrollerRef} className="h-svh overflow-y-auto scroll-smooth md:snap-y md:snap-mandatory bg-[#0f0021]">
       <MobileNav active={active} t={t} lang={lang} />
       <SideNav active={active} t={t} />
       <main>

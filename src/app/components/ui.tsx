@@ -1,4 +1,4 @@
-export const sectionBase = "relative min-h-svh px-6 flex flex-col justify-center";
+export const sectionBase = "relative min-h-svh md:snap-start px-6 flex flex-col justify-center";
 
 export const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";

@@ -40,6 +40,54 @@ export function useActiveSection(rootRef: { current: HTMLElement | null }) {
   return active;
 }
 
+/**
+ * On desktop, one wheel gesture moves exactly one section. A section taller
+ * than the viewport scrolls normally until its edge is reached. Further wheel
+ * events (trackpad momentum, a fast spin) are swallowed while the page moves.
+ */
+export function useWheelSectionScroll(rootRef: { current: HTMLElement | null }) {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    let lockedUntil = 0;
+
+    const onWheel = (e: WheelEvent) => {
+      if (!desktop.matches || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const now = performance.now();
+      if (now < lockedUntil) {
+        e.preventDefault();
+        lockedUntil = Math.max(lockedUntil, now + 150);
+        return;
+      }
+
+      const sections = sectionIds
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => el !== null);
+      const top = root.scrollTop;
+      let index = 0;
+      sections.forEach((el, i) => {
+        if (el.offsetTop <= top + 2) index = i;
+      });
+      const current = sections[index];
+      const dir = Math.sign(e.deltaY);
+
+      // Inside a tall section: let the browser scroll until its edge.
+      if (dir > 0 && top + root.clientHeight < current.offsetTop + current.offsetHeight - 2) return;
+      if (dir < 0 && top > current.offsetTop + 2) return;
+
+      const target = sections[index + dir];
+      if (!target) return;
+      e.preventDefault();
+      lockedUntil = now + 800;
+      root.scrollTo({ top: target.offsetTop, behavior: "smooth" });
+    };
+
+    root.addEventListener("wheel", onWheel, { passive: false });
+    return () => root.removeEventListener("wheel", onWheel);
+  }, [rootRef]);
+}
+
 export function SideNav({ active, t }: { active: string; t: Strings }) {
   const labels = sectionLabels(t);
   return (
