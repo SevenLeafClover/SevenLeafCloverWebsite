@@ -16,22 +16,28 @@ npm run preview   # serve the production build locally
 Every push to `main` builds and deploys to GitHub Pages (`.github/workflows/deploy.yml`).
 `public/CNAME` sets the custom domain.
 
-### XR-Trace tour (`/xrtrace/`)
+### XR-Trace tours (`/xrtrace/` and client previews)
 
-The XR-Trace 360 viewer and its tour (~120 MB of video) are **not stored in git**, so old tours never pile up.
-They live as a single package, `xrtrace.tar`, in this repo's `xrtrace-tour` release; the deploy workflow
-downloads it into `dist/xrtrace/`. Don't delete that release.
+The XR-Trace 360 viewer and its tours (~120 MB of video each) are **not stored in git**, so old versions never pile up.
+Each tour is a single package in this repo's `xrtrace-tour` release, and the deploy workflow unpacks them:
 
-To update the tour after publishing it in Unity (XRTrace Studio › Publicar):
+- `xrtrace.tar` → the public demo at `/xrtrace/` (linked from the XR-Trace section)
+- `preview--<name>--<code>.tar` → a hidden client preview at `/xrtrace/p/<code>/` (not linked, `noindex`;
+  anyone with the link can open it, there is no password)
+
+Don't delete that release. Publish the right scene in Unity first (XRTrace Studio › Publicar), then:
 
 ```sh
-npm run publish:xrtrace   # build viewer + tour, replace the release package, redeploy
+npm run publish:xrtrace                              # the demo
+npm run publish:xrtrace -- --preview cliente-x       # a client preview (same link on every update)
+npm run publish:xrtrace -- --list                    # links of the demo and every preview
+npm run publish:xrtrace -- --remove-preview cliente-x
 ```
 
+Each command replaces that tour's package and redeploys the site (a couple of minutes).
 It needs GitHub CLI logged in once (`gh auth login`) and expects the viewer at
-`../XR-Trace-Root/XRTrace/web-viewer` (or set `XRTRACE_VIEWER`). To only try it locally,
+`../XR-Trace-Root/XRTrace/web-viewer` (or set `XRTRACE_VIEWER`). To only try the demo locally,
 `npm run sync:xrtrace` copies it into `public/xrtrace/` (git-ignored), then `npm run build && npm run preview`.
-
 ## Languages
 
 The site exists in English (`/`) and Spanish (`/es/`). All copy lives in `src/app/i18n.ts`:

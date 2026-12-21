@@ -25,16 +25,27 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npm run build
-      # The XR Trace tour is not stored in git: it lives as one package in the
+      # XR Trace tours are not stored in git: each one is a package in the
       # "xrtrace-tour" release (replaced by `npm run publish:xrtrace`).
-      - name: Add the XR Trace tour
+      # xrtrace.tar is the demo (/xrtrace/); preview--<name>--<code>.tar are
+      # hidden client previews (/xrtrace/p/<code>/).
+      - name: Add the XR Trace tours
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download xrtrace-tour --pattern xrtrace.tar --dir "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/tours"
+          gh release download xrtrace-tour --pattern '*.tar' --dir "$RUNNER_TEMP/tours"
           mkdir -p dist/xrtrace
-          tar -xf "$RUNNER_TEMP/xrtrace.tar" -C dist/xrtrace
+          tar -xf "$RUNNER_TEMP/tours/xrtrace.tar" -C dist/xrtrace
           test -f dist/xrtrace/index.html
+          for package in "$RUNNER_TEMP"/tours/preview--*--*.tar; do
+            [ -e "$package" ] || continue
+            code="$(basename "$package" .tar)"
+            code="${code##*--}"
+            mkdir -p "dist/xrtrace/p/$code"
+            tar -xf "$package" -C "dist/xrtrace/p/$code"
+            echo "preview /xrtrace/p/$code/"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
